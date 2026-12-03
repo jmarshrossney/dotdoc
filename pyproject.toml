@@ -95,8 +95,10 @@ select = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-# Exempt tests from docstring requirements.
-"tests/**" = ["D", "E501"]
+# Docstrings are required in the package only. A negated pattern, so tests,
+# notebooks and any hand-made scripts/ are exempt without being named here.
+"!src/**" = ["D"]
+"tests/**" = ["E501"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

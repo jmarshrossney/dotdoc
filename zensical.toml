@@ -14,6 +14,9 @@ copyright = """
 Copyright &copy; 2026 Joe Marsh Rossney
 """
 
+# Decisions are for maintainers, and GitHub renders them where they sit.
+exclude_docs = "adr/"
+
 nav = [
   { "Home" = "index.md" },
   { "How it works" = "how-it-works.md" },
