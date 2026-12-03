@@ -1,8 +1,8 @@
-# Run the full check suite: lint, typecheck, test, docs.
+# Run the quick check suite: lint, typecheck, test, docs.
 _:
   @just lint typecheck test docs
 
-# Format and lint the package using ruff.
+[doc('Format and lint using ruff.')]
 [group('check')]
 lint:
   ruff format
@@ -44,11 +44,6 @@ docs:
 docs-serve:
   zensical serve
 
-# Redraw the README's images from the example on the documentation's home page.
-[group('docs')]
-readme-images:
-  python scripts/readme_images.py
-
 # Pin the uv hook and uv_build to the installed uv, update the other hooks, relock.
 [group('maintain')]
 bump:
@@ -60,7 +55,8 @@ bump:
   cap="$major.$((minor + 1)).0"
   pre-commit autoupdate \
     --repo https://github.com/astral-sh/ruff-pre-commit \
-    --repo https://github.com/RobertCraigie/pyright-python
+    --repo https://github.com/RobertCraigie/pyright-python \
+    --repo https://github.com/jmarshrossney/desphinx
   sed -i.bak -E "/astral-sh\/uv-pre-commit/,/rev:/ s/(rev:[[:space:]]*)v?[0-9.]+/\1$v/" \
     .pre-commit-config.yaml
   sed -i.bak -E "s/uv_build>=[0-9.]+,<[0-9.]+/uv_build>=$floor,<$cap/" pyproject.toml
@@ -94,3 +90,25 @@ release:
   git tag -a "v$v" -m "v$v"
   git push origin "v$v"
   gh release create "v$v" --verify-tag --generate-notes ${pre[@]+"${pre[@]}"}
+
+# Dry-run the publish workflow against TestPyPI. It builds origin/main, not the local tree, and needs no tag.
+[group('release')]
+release-test:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  v=$(uv version --short)
+  [[ $(git branch --show-current) == main ]] || { echo "not on main" >&2; exit 1; }
+  git diff --quiet HEAD || { echo "uncommitted changes" >&2; exit 1; }
+  git fetch --quiet origin main
+  [[ $(git rev-parse HEAD) == $(git rev-parse origin/main) ]] \
+    || { echo "main differs from origin/main" >&2; exit 1; }
+  ! curl -sf "https://test.pypi.org/pypi/dotdoc/$v/json" >/dev/null \
+    || { echo "$v is already on TestPyPI" >&2; exit 1; }
+  gh auth status >/dev/null || { echo "gh is not logged in" >&2; exit 1; }
+  gh workflow run publish.yml -f target=testpypi
+  echo "triggered TestPyPI publish of $v; follow it with: gh run watch"
+
+# Project-specific recipes go in this file, which the template never writes, so
+# `copier update` cannot conflict with them. They are listed alongside these,
+# but cannot override them.
+import? 'dotdoc.just'
