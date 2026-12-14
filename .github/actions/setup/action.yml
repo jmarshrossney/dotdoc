@@ -1,0 +1,9 @@
+# Run by every job of the template's workflows after checkout.
+name: setup
+description: Install Graphviz, which rendering needs.
+runs:
+  using: composite
+  steps:
+    # Tests that render skip without Graphviz's `dot` program.
+    - run: sudo apt-get update && sudo apt-get install -y graphviz
+      shell: bash
