@@ -12,26 +12,8 @@ Install the project and its development dependencies with
 uv sync
 ```
 
-A [`justfile`](justfile) provides the common tasks.
-Run the checks and build the docs with
-
-```sh
-uv run just
-```
-
-or individually:
-
-| Command | What it does |
-|---|---|
-| `just lint` | `ruff format`, `ruff check --fix` |
-| `just lint-check` | Non-mutating variant, used by CI |
-| `just typecheck` | `pyright` |
-| `just test` | `pytest` |
-| `just test-cov` | `pytest` with coverage, failing under 90% |
-| `just doctest` | Run the doctest examples in `src/` |
-| `just docs` | `zensical build` |
-| `just docs-serve` | The same, with a live-reloading local server |
-| `just bump` | Pin the uv hook and `uv_build` to the installed uv, update the ruff and pyright hooks, relock |
+A [`justfile`](justfile) provides the common tasks, most of them imported from [`template.just`](template.just).
+Run every check and build the docs with `uv run just`, and list the other recipes, each with a one-line description, with `uv run just --list`.
 
 The recipes call tools installed in the project's virtual environment, so prefix each command with `uv run`, e.g. `uv run just test`, unless that environment is activated (for example by direnv).
 
@@ -41,6 +23,13 @@ Consider installing [`pre-commit`](https://pre-commit.com/) so that the hooks in
 uv tool install pre-commit
 pre-commit install
 ```
+
+## Pull requests
+
+Fill in the `## Changelog` section of the description: one line saying what changes for users, in one or two sentences and without links, or `none`.
+Start it `Breaking: ` if users must act, and give the steps in the description, which the line will link to.
+CI checks the format, and fails a pull request that edits `CHANGELOG.md`: the maintainer collects the lines into it at release.
+Below it, the `## AI use` section says which parts were written or reviewed by AI, and which tools were used, or `none`; CI checks only that it is there.
 
 ## Documentation
 
@@ -55,8 +44,10 @@ Preview the site locally with `just docs-serve`.
 
 Every PR merges to `main`; a release is a tag on it, made by the maintainer only.
 
-1. `uv version --bump rc` (`0.2.0.dev1` → `0.2.0rc1`, `0.2.0rc1` → `0.2.0rc2`), or `--bump stable` for a full release, and commit it to `main`.
-2. `just release`, which refuses a dev version, a dirty tree, or a `main` that differs from `origin/main`.
+1. `uv version --bump rc` (`0.2.0.dev1` → `0.2.0rc1`, `0.2.0rc1` → `0.2.0rc2`), or `--bump stable` for a full release, then `just changelog`, and commit them to `main`.
+   `just changelog` adds the `## Changelog` line of every merged pull request not yet in `CHANGELOG.md`, under the version without its pre-release suffix, so `0.2.0rc1` and `0.2.0` share one section, `## 0.2.0`.
+2. `just release`, which refuses a dev version, a dirty tree, a `main` that differs from `origin/main`, or runtime dependencies or extras the release cannot name (`just check-release-deps`): any git, url or path source, since the wheel omits `[tool.uv.sources]`, and for a stable version a pre-release specifier.
+   It also refuses a version without its section in a committed `CHANGELOG.md`, and creates the GitHub release with that section as its notes.
 3. After a full release, `uv version --bump minor --bump dev` and commit, so a git install of `main` does not report the released version.
    After a pre-release, `main` keeps reporting the rc version until the next bump; that is accepted.
 
