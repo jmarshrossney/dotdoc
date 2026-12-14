@@ -1,10 +1,11 @@
 # Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
 # Commit this file: `copier update` reads it to replay your answers.
-_commit: v0.4.2
+_commit: v0.8.1
 _src_path: gh:jmarshrossney/python-package-template
 author_email: 17361029+jmarshrossney@users.noreply.github.com
 author_name: Joe Marsh Rossney
 copyright_holder: Joe Marsh Rossney
+docstring_style: google
 github_owner: jmarshrossney
 kind: software
 package_name: dotdoc
@@ -12,7 +13,7 @@ project_description: 'Make Graphviz drawings a navigable part of your documentat
     nodes link to their API entries, with previews on hover.'
 project_name: dotdoc
 release: pypi
-with_cli: false
+repo_name: dotdoc
 with_docs: true
 with_license: true
 with_marimo: false

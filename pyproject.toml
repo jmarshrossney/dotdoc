@@ -1,5 +1,4 @@
-# The whole minor of the uv-pre-commit hook's rev. `just bump` keeps the two in
-# step with the uv you have installed.
+# `just bump` keeps this in step with the uv-pre-commit rev.
 [build-system]
 requires = ["uv_build>=0.13.0,<0.14.0"]
 build-backend = "uv_build"
@@ -22,10 +21,10 @@ keywords = ["graphviz", "documentation", "hamilton", "zensical"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
+  # CI tests exactly the Pythons listed here.
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
-  "Programming Language :: Python :: 3.15",
 ]
 
 [project.optional-dependencies]
@@ -33,37 +32,38 @@ classifiers = [
 hamilton = ["apache-hamilton>=1.90.0"]
 
 [project.urls]
-Homepage = "https://jmarshrossney.github.io/dotdoc"
 Repository = "https://github.com/jmarshrossney/dotdoc"
 Documentation = "https://jmarshrossney.github.io/dotdoc"
 
-# These bounds are floors, not pins: `uv sync` already resolves to the newest
-# version each one allows, so raising them changes nothing for anyone. Do not
-# "freshen" them, by hand or by bot. They exist only to stop resolution
-# reaching for something ancient, and `[tool.uv] exclude-newer` below means a
-# floor above the version that existed a week ago fails resolution outright.
-# So these want to be low. Raise one only to reach a feature you need.
+# uv.lock holds the versions, and `uv lock --upgrade` moves them. A floor is
+# set only where a file the template maintains needs a feature, and says which;
+# add your own the same way, never past `exclude-newer`.
 [dependency-groups]
 dev = [
-    "pre-commit>=4.6.1",
-    "pyright>=1.1.411",
-    "ruff>=0.16.1",
-    "rust-just>=1.57.0",
+    "pre-commit",
+    "pyright",
+    "ruff",
+    # template.just uses `[default]` and `[arg(pattern=...)]`.
+    "rust-just>=1.45.0",
     {include-group = "docs"},
     {include-group = "test"},
 ]
 docs = [
     "apache-hamilton>=1.90.0",
     "markdown-exec>=1.13.0",
-    "mkdocstrings-python>=2.0.5",
-    "zensical>=0.0.52",
+    "mkdocstrings-python",
+    "zensical",
 ]
 test = [
     "apache-hamilton>=1.90.0",
-    "coverage>=7.15.2",
-    "pytest>=9.1.1",
-    "pytest-cov>=7.1.0",
+    # Reads its configuration from `[tool.pytest]` below.
+    "pytest>=9.0.0",
+    "pytest-cov",
 ]
+
+# The import name, which uv_build would otherwise derive from `name`.
+[tool.uv.build-backend]
+module-name = "dotdoc"
 
 [tool.pytest]
 testpaths = ["tests"]
@@ -71,16 +71,13 @@ testpaths = ["tests"]
 [tool.pyright]
 venvPath = "."
 venv = ".venv"
-include = ["src/", "tests/"]
+include = ["src/", "tests/", "dev/"]
 
 [tool.ruff]
 line-length = 88
-indent-width = 4
-target-version = "py312"
 
 [tool.ruff.lint]
-# Ruff broadened its default rule set in 0.16, so always select explicitly:
-# that way a version bump cannot change which rules apply.
+# Explicit, so a ruff upgrade cannot change which rules apply.
 select = [
     "E",   # pycodestyle errors
     "D",   # pydocstyle
@@ -95,8 +92,7 @@ select = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-# Docstrings are required in the package only. A negated pattern, so tests,
-# notebooks and any hand-made scripts/ are exempt without being named here.
+# Docstrings are required in the package only.
 "!src/**" = ["D"]
 "tests/**" = ["E501"]
 
@@ -104,8 +100,5 @@ select = [
 convention = "google"
 
 [tool.uv]
-# Resolve against the index as it was a week ago, so a same-day release cannot
-# break a fresh `uv sync`. Note the corollary: a lower bound in
-# [dependency-groups] must be at or below the version that existed a week ago,
-# or resolution fails outright.
+# A same-day release cannot break `uv sync`; every floor above must predate the cutoff.
 exclude-newer = "1 week"

@@ -1,5 +1,13 @@
 # AGENTS.md
 
+## Pull requests
+
+Never edit `CHANGELOG.md`: CI fails a pull request that does.
+Write its line in the `## Changelog` section of the pull request description instead: what changes for users, in one or two sentences, without links, or `none`; start it `Breaking: ` if they must act, and give the steps in the description.
+`just changelog <version>` collects those lines into `CHANGELOG.md` on `main` at release.
+Fill in the `## AI use` section below it too; CI requires the section.
+Project recipes go in `justfile`, which imports the template's from `template.just`.
+
 ## Gotchas
 
 - Tests that render skip without Graphviz's `dot` program, so a passing run without it proves little.
