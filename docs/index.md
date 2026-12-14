@@ -39,3 +39,16 @@ Hover over a node's name to preview its API entry, and click it to go there.
 
 Rendering needs Graphviz's `dot` program, from your system's package manager.
 For Apache Hamilton DAGs, see [Hamilton](hamilton.md).
+
+## In a notebook
+
+End a notebook cell with a `Graph`, and marimo or Jupyter shows the drawing as `graph_html` draws it:
+
+```python
+from dotdoc import Graph
+
+Graph(drawing, controls=True)
+```
+
+A marimo notebook exported to Markdown with [marimo-md-export](https://github.com/jmarshrossney/marimo-md-export) keeps the drawing in the page as HTML, so its links and colours work there too.
+In the marimo editor itself, `controls` buttons do nothing, since marimo removes their handlers.

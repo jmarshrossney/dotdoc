@@ -48,6 +48,19 @@ pip install dotdoc
 Rendering needs Graphviz's `dot` program, from your system's package manager.
 For Apache Hamilton DAGs, see [Hamilton](https://jmarshrossney.github.io/dotdoc/hamilton.html).
 
+## In a notebook
+
+End a notebook cell with a `Graph`, and marimo or Jupyter shows the drawing as `graph_html` draws it:
+
+```python
+from dotdoc import Graph
+
+Graph(drawing, controls=True)
+```
+
+A marimo notebook exported to Markdown with [marimo-md-export](https://github.com/jmarshrossney/marimo-md-export) keeps the drawing in the page as HTML, so its links and colours work there too.
+In the marimo editor itself, `controls` buttons do nothing, since marimo removes their handlers.
+
 ## Development
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).

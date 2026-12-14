@@ -2,7 +2,8 @@
 
 `graph_html` inlines the SVG and lays an invisible HTML link over the name of
 each node with a `URL` attribute, so that the name is a link and Zensical's link
-previews work on it.
+previews work on it. `Graph` holds a drawing and its options, and notebooks
+render it with `graph_html`.
 
 A node's `URL` may name an mkdocstrings identifier rather than a URL, through
 `autoref`, and the documentation build then writes the link.
@@ -13,12 +14,20 @@ import html
 import json
 import re
 from collections.abc import Mapping
+from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any, Literal
 
 import graphviz
 
-__all__ = ["AUTOREF_PREFIX", "PREVIEW_OVERLAY", "DarkColours", "autoref", "graph_html"]
+__all__ = [
+    "AUTOREF_PREFIX",
+    "PREVIEW_OVERLAY",
+    "DarkColours",
+    "Graph",
+    "autoref",
+    "graph_html",
+]
 
 PREVIEW_OVERLAY: Mapping[str, str] = MappingProxyType({"data-preview": ""})
 """Overlay attributes that turn on Zensical's instant previews."""
@@ -48,6 +57,8 @@ _CSS = (
     ".dotdoc-scroll{overflow:auto}"
     ".dotdoc-drawing{position:relative;margin:0 auto;"
     "width:calc(min(100%,var(--dotdoc-width,100%))*var(--dotdoc-zoom,1))}"
+    # Quarto's dark theme marks the body but declares no scheme for `light-dark()`.
+    ".quarto-dark .dotdoc-graph{color-scheme:dark}"
 )
 
 # Expanded, the drawing covers the window, under the theme's previews, and is
@@ -306,7 +317,7 @@ def graph_html(
     overlay: Mapping[str, str] | None = PREVIEW_OVERLAY,
     controls: bool = False,
     theme_colours: bool = True,
-    dark: DarkColours | None = None,
+    dark: DarkColours | None = "auto",
 ) -> str:
     """Render a Graphviz drawing as an HTML fragment for a documentation page.
 
@@ -341,14 +352,17 @@ def graph_html(
             filled shape keeps its colour, and colours set in the drawing are
             kept. `False` keeps Graphviz's colours.
         dark: Colours to draw in place of the drawing's own on a dark
-            background: a mapping from a colour, as given to Graphviz (case
-            ignored), to its dark counterpart, in any CSS form; or `"auto"`,
-            which flips the lightness of every colour given in hex, and of
-            white. Each is drawn with CSS `light-dark()`, which follows the
-            theme's light and dark schemes where the theme sets the CSS
-            `color-scheme`, as Zensical does. Text on a fill with a
-            counterpart is drawn in the page's text colour. Needs
-            `theme_colours`.
+            background: `"auto"`, the default, which flips the lightness of
+            every colour given in hex, and of white; a mapping from a colour,
+            as given to Graphviz (case ignored), to its dark counterpart, in
+            any CSS form; or `None` to keep the drawing's colours. Each is
+            drawn with CSS `light-dark()`, which follows the page's light and
+            dark schemes where the page sets the CSS `color-scheme`, as
+            Zensical and marimo do, and under Quarto's dark theme, for which
+            the drawing sets it; elsewhere the light colour is drawn. Text on
+            a fill with a counterpart is drawn in the page's text colour, so
+            on a dark page that sets no `color-scheme` it is light on a light
+            fill: pass `None` there. Ignored without `theme_colours`.
 
     Returns:
         A `<div class="dotdoc-graph">` holding a short stylesheet, the
@@ -357,7 +371,7 @@ def graph_html(
 
     Raises:
         ValueError: If Graphviz drew an SVG without the layout the overlays are
-            positioned from, or if `dark` is given without `theme_colours`.
+            positioned from.
 
     Examples:
         In a markdown-exec block in a documentation page:
@@ -377,8 +391,6 @@ def graph_html(
     svg = "\n".join(line for line in (root + svg[root_end:]).splitlines() if line)
     overlays = _overlays(drawing, svg, overlay)
     svg = _unlink_nodes(svg)
-    if dark is not None and not theme_colours:
-        raise ValueError("`dark` needs `theme_colours`.")
     if theme_colours:
         svg = _theme_colours(svg, dark)
     _, _, view_width, view_height = _view_box(svg)
@@ -397,3 +409,41 @@ def graph_html(
             "</div></div></div>",
         ]
     )
+
+
+@dataclass(frozen=True)
+class Graph:
+    """A Graphviz drawing that notebooks show as `graph_html` draws it.
+
+    marimo and Jupyter render an object with a `_repr_html_` method as HTML, so
+    a cell ending in `Graph(drawing)` shows the drawing with its links,
+    tooltips and theme colours, and an export to Markdown writes the same
+    fragment into the page. The fields after `drawing` are `graph_html`'s
+    keyword arguments, with the same defaults.
+
+    In the marimo editor, the buttons `controls` adds do nothing, because
+    marimo removes their `onclick` handlers; they work in a page exported
+    from the notebook.
+
+    Examples:
+        As the last expression of a notebook cell:
+
+        ```python
+        Graph(drawing, controls=True)
+        ```
+    """
+
+    drawing: graphviz.Source | graphviz.Graph | graphviz.Digraph
+    overlay: Mapping[str, str] | None = PREVIEW_OVERLAY
+    controls: bool = False
+    theme_colours: bool = True
+    dark: DarkColours | None = "auto"
+
+    def _repr_html_(self) -> str:
+        return graph_html(
+            self.drawing,
+            overlay=self.overlay,
+            controls=self.controls,
+            theme_colours=self.theme_colours,
+            dark=self.dark,
+        )
