@@ -137,6 +137,7 @@ Each linked node's name is underlined, whatever the theme does to links, to show
 Graphviz's white background is dropped, and what it draws in its default black, such as edges, outlines and text that is not on a filled shape, is redrawn in the page's text colour (`currentColor`), so the drawing follows the theme's light and dark schemes.
 Colours set in the drawing get a counterpart for the dark scheme: by default (`dark="auto"`) each colour given in hex, and white, has its lightness flipped, a mapping for `dark` gives your own, and `dark=None` keeps the drawing's colours.
 Those are drawn with CSS `light-dark()`, which the browser resolves by the colour scheme the theme declares, and text on them follows the page too.
+Quarto's dark theme declares none, so the drawing declares the dark scheme itself under Quarto's `quarto-dark` class.
 A page that declares no colour scheme gets the light colours.
 
 ## 5. Everything is returned as one piece of HTML

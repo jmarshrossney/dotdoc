@@ -57,6 +57,8 @@ _CSS = (
     ".dotdoc-scroll{overflow:auto}"
     ".dotdoc-drawing{position:relative;margin:0 auto;"
     "width:calc(min(100%,var(--dotdoc-width,100%))*var(--dotdoc-zoom,1))}"
+    # Quarto's dark theme marks the body but declares no scheme for `light-dark()`.
+    ".quarto-dark .dotdoc-graph{color-scheme:dark}"
 )
 
 # Expanded, the drawing covers the window, under the theme's previews, and is
@@ -356,10 +358,11 @@ def graph_html(
             any CSS form; or `None` to keep the drawing's colours. Each is
             drawn with CSS `light-dark()`, which follows the page's light and
             dark schemes where the page sets the CSS `color-scheme`, as
-            Zensical and marimo do; elsewhere the light colour is drawn. Text
-            on a fill with a counterpart is drawn in the page's text colour,
-            so on a dark page that sets no `color-scheme` it is light on a
-            light fill: pass `None` there. Ignored without `theme_colours`.
+            Zensical and marimo do, and under Quarto's dark theme, for which
+            the drawing sets it; elsewhere the light colour is drawn. Text on
+            a fill with a counterpart is drawn in the page's text colour, so
+            on a dark page that sets no `color-scheme` it is light on a light
+            fill: pass `None` there. Ignored without `theme_colours`.
 
     Returns:
         A `<div class="dotdoc-graph">` holding a short stylesheet, the

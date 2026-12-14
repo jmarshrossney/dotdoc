@@ -22,14 +22,15 @@ dotdoc had no users but its author when this was decided, and every call relying
 1. **`dark` defaults to `"auto"`, in `graph_html` and in `Graph` alike.**
    `Graph`'s fields are `graph_html`'s keyword arguments with the same defaults, and a test keeps them equal.
 2. **`dark` is ignored when `theme_colours` is off**, instead of raising, so that `theme_colours=False` works without also passing `dark=None`.
-3. **A page that misdraws `"auto"` is documented, not worked around**: `dark=None` is the remedy, and the default stays.
+3. **dotdoc's stylesheet declares `color-scheme: dark` under Quarto's `quarto-dark` class**, as Quarto is one of the few tools dotdoc supports by name.
+4. **Any other page that misdraws `"auto"` is documented, not worked around**: `dark=None` is the remedy, and the default stays.
 
 ## Consequences
 
-- A drawing follows Zensical's and marimo's dark schemes, fills included, with no arguments.
+- A drawing follows Zensical's, marimo's and Quarto's dark schemes, fills included, with no arguments.
 - On a light page, or one declaring no scheme, the drawing is unchanged.
 - On a dark page declaring no scheme, text on filled nodes is unreadable unless the caller passes `dark=None`.
-  Quarto's dark theme is such a page; where else this happens, such as JupyterLab or VS Code notebooks, is to be found and documented.
+  Where this happens, such as in JupyterLab or VS Code notebooks, is to be found and documented.
 - Drawings that relied on the old default change in a dark scheme; `dark=None` restores them.
 - `"auto"` flips only hex colours and white: named colours such as `lightyellow` stay as drawn, and white becomes pure black.
 

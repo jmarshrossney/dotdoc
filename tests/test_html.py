@@ -352,6 +352,13 @@ def test_auto_dark_colours():
     assert _style(svg, "red") == (None, "red")
 
 
+def test_dark_under_quarto_dark_theme(fragment):
+    style = ET.fromstring(fragment).find("style")
+    assert style is not None
+    assert style.text is not None
+    assert ".quarto-dark .dotdoc-graph{color-scheme:dark}" in style.text
+
+
 def test_auto_dark_is_the_default():
     drawing = _colours_drawing()
     assert graph_html(drawing) == graph_html(drawing, dark="auto")
