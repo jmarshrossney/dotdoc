@@ -1,10 +1,12 @@
+import dataclasses
+import inspect
 import re
 import xml.etree.ElementTree as ET
 
 import graphviz
 import pytest
 
-from dotdoc import AUTOREF_PREFIX, autoref, graph_html
+from dotdoc import AUTOREF_PREFIX, Graph, autoref, graph_html
 from dotdoc.hamilton import link_style
 
 pytestmark = pytest.mark.dot
@@ -282,7 +284,7 @@ def _texts(svg: ET.Element) -> dict[str | None, str | None]:
 
 
 def test_theme_colours():
-    svg = _drawing(graph_html(_colours_drawing())).find(f"{_SVG}svg")
+    svg = _drawing(graph_html(_colours_drawing(), dark=None)).find(f"{_SVG}svg")
     assert svg is not None
     # No background.
     assert not any(p.get("fill") == "white" for p in svg.iter(f"{_SVG}polygon"))
@@ -350,6 +352,30 @@ def test_auto_dark_colours():
     assert _style(svg, "red") == (None, "red")
 
 
-def test_dark_needs_theme_colours():
-    with pytest.raises(ValueError, match="theme_colours"):
-        graph_html(_colours_drawing(), theme_colours=False, dark="auto")
+def test_auto_dark_is_the_default():
+    drawing = _colours_drawing()
+    assert graph_html(drawing) == graph_html(drawing, dark="auto")
+    assert "light-dark(" in graph_html(drawing)
+
+
+def test_dark_ignored_without_theme_colours():
+    drawing = _colours_drawing()
+    fragment = graph_html(drawing, theme_colours=False)
+    assert "light-dark(" not in fragment
+    assert fragment == graph_html(drawing, theme_colours=False, dark=None)
+
+
+def test_graph_renders_with_graph_html():
+    drawing = _colours_drawing()
+    graph = Graph(drawing, controls=True, dark=None)
+    assert graph._repr_html_() == graph_html(drawing, controls=True, dark=None)
+
+
+def test_graph_defaults_are_graph_html_defaults():
+    defaults = {
+        name: p.default
+        for name, p in inspect.signature(graph_html).parameters.items()
+        if p.kind is p.KEYWORD_ONLY
+    }
+    fields = {f.name: f.default for f in dataclasses.fields(Graph)}
+    assert fields == {"drawing": dataclasses.MISSING, **defaults}
